@@ -177,7 +177,6 @@ Current state only — grows as the lab progresses.
 
 ## 9. Next Steps
 
-- Finish MacBook setup: git identity, clone, `LAB_EMERGENCY_UPN` in the PowerShell profile.
 - Verify the `ReadOnly` scope blocks writes (`Update-MgUser` test).
 - Remove the emergency account's consent grant on Microsoft Graph Command Line Tools.
 - Fix the four blank usage locations with `-Task ManageUsers`.

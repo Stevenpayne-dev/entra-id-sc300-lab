@@ -121,17 +121,13 @@ On-prem VMware lab (added later)          Microsoft Entra ID tenant (cloud)
 - Remediation: disconnected, re-authenticated explicitly as the primary admin, and confirmed identity by matching the sign-in log **User ID** to the primary admin's **Object ID** (names differ for Microsoft-account users, IDs don't).
 - Follow-ups: disable autofill on the emergency credential; remove the emergency account's consent grant on Microsoft Graph Command Line Tools; make the connection script warn when the account can't be identified.
 
-### 2026-12-20 — Repo on PC, emergency-account guard live
-- Cloned the repo to the PC with git; the connection script had never been committed.
-- Found the PC held the October script version, not the update; replaced it and verified the copy by file size.
-- Stored the emergency account's UPN in a user environment variable (`LAB_EMERGENCY_UPN`) so it never appears in the public repo.
-- Ran the updated `Connect-LabGraph.ps1`: it now asks Microsoft Graph who signed in (`/me`) and disconnects if it's the emergency account. Verified it identified the primary admin by name, UPN and object ID with only the three read scopes.
-- Set git identity to a GitHub noreply address, then committed and pushed the script.
+### 2026-12-20 — Emergency-account guard in the connection script
+- `Connect-LabGraph.ps1` now verifies the signed-in identity via Microsoft Graph (`/me`) instead of trusting the SDK context, and disconnects if the session belongs to the emergency access account.
+- The emergency account's identifier is kept out of the public repo in an environment variable.
+- Verified: the script identified the primary admin by name, UPN and object ID, with only the three read scopes granted.
 
-### 2026-12-25 — MacBook setup (part 1)
-- Homebrew's PowerShell package had been deprecated and removed; its replacement is a community build. Chose Microsoft's official package instead.
-- Installed PowerShell 7.6.6 (arm64) after verifying the Microsoft Developer ID signature, Apple notarization, and the SHA-256 hash against Microsoft's published release hash.
-- Installed the four Microsoft Graph modules pinned to 2.41.2 to match the PC.
+### 2026-12-25 — Tooling supply-chain check
+- Installed tooling only from vendor-signed packages, verified by code signature, Apple notarization and SHA-256 hash against the vendor's published value, choosing Microsoft's package over an unofficial community build.
 
 *(Continue appending dated entries per phase.)*
 
@@ -155,19 +151,14 @@ Current state only — grows as the lab progresses.
 
 | Date | Symptom | Cause | Resolution |
 |---|---|---|---|
-| 2026-09-21 | "Account or password is incorrect" for a test user | Auto-generated password is shown only once and wasn't captured | Admin password reset; admin-set lab passwords |
 | 2026-09-29 | HTTP 403 on `DynamicGroupV2Blade` when selecting Add dynamic query, despite Global Administrator rights | Dynamic membership requires P1+ | Assigned placeholder; conversion deferred to P2 |
 | 2026-09-29 | Group not selectable when assigning User Administrator | Role-assignable groups require P1+ | Direct user assignment as interim state |
 | 2026-09-29 | Two different password-reset denials | (1) Microsoft-account admin blocked by **account type**; (2) cloud Global Admin blocked by **role scope** | Distinguished root causes by error text |
 | 2026-10-25 | Usage location blank on 4 of 5 users | Field skipped during manual creation (other Properties fields saved) | Fix via Graph PowerShell; default it in bulk script |
 | 2026-10-25 | Could not sign in to emergency account | Credential never stored after creation | Reset by Global Admin; stored in password manager; re-tested |
 | 2026-10-27 | `Connect-MgGraph`: "User canceled authentication" | Graph SDK uses Windows Web Account Manager (WAM), a native dialog the Bitwarden browser extension can't autofill | Disabled WAM so sign-in uses the browser |
-| 2026-10-27 | `Set-MgGraphOption -EnableLoginByWAM` not found | Parameter name differs in installed version | Inspected the cmdlet's parameters; correct name was `DisableLoginByWAM` (Nullable Boolean) |
-| 2026-10-27 | Passkey sign-in failed via QR code | Phone routed the passkey request to Bitwarden, which doesn't hold the Microsoft passkey | Used password + MFA instead; passkey provider fix pending |
 | 2026-10-28 | Graph session ran as emergency account; SDK showed no account name | Password manager offered the emergency credential | Re-authenticated; verified identity via sign-in log User ID = Object ID |
 | 2026-10-28 | Per-user sign-in log view showed no entries for the emergency account | Entry was on the non-interactive tab or delayed; per-user view is filtered | Used tenant-wide sign-in logs. Lesson: an empty log view isn't proof nothing happened |
-| 2026-12-20 | Copy reported no error, but the repo still held the old script | Command ran from a different folder than assumed | Re-ran with full paths; verified by file size |
-| 2026-12-25 | `brew install --cask powershell`: no cask with this name | Homebrew deprecated and removed the cask | Installed Microsoft's signed package; verified signature and hash |
 
 ---
 

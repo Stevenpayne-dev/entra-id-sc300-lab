@@ -40,10 +40,10 @@ On-prem VMware lab (added later)          Microsoft Entra ID tenant (cloud)
 | Layer | Detail |
 |---|---|
 | Cloud tenant | Microsoft Entra ID (initial domain `*.onmicrosoft.com`) |
-| Licensing | Entra ID Free tier; Entra ID P2 free trial planned after Nov 21, 2026 |
+| Licensing | Entra ID Free tier; Entra ID P2 free trial starts after the joiner-mover-leaver script is complete |
 | Tenant security baseline | Security Defaults enabled (enforces MFA registration) |
 | Azure subscription | Free credit expired Oct 2026; subscription disabled, no charges. Upgrade deferred to Azure RBAC / Log Analytics phase |
-| Automation | PowerShell 7.6.6; Microsoft Graph PowerShell SDK 2.41.2 (Authentication, Users, Groups, Identity.DirectoryManagement modules only) |
+| Automation | PowerShell 7.6.6 on Windows and macOS (versions pinned to match); Microsoft Graph PowerShell SDK 2.41.2 (Authentication, Users, Groups, Identity.DirectoryManagement modules only) |
 | Repo layout | `scripts/01-connect`, `scripts/02-bulk-users`, `docs/screenshots`, `kql` |
 | On-prem (later) | VMware — Windows Server AD DS, Windows 11 client |
 
@@ -121,6 +121,18 @@ On-prem VMware lab (added later)          Microsoft Entra ID tenant (cloud)
 - Remediation: disconnected, re-authenticated explicitly as the primary admin, and confirmed identity by matching the sign-in log **User ID** to the primary admin's **Object ID** (names differ for Microsoft-account users, IDs don't).
 - Follow-ups: disable autofill on the emergency credential; remove the emergency account's consent grant on Microsoft Graph Command Line Tools; make the connection script warn when the account can't be identified.
 
+### 2026-12-20 — Repo on PC, emergency-account guard live
+- Cloned the repo to the PC with git; the connection script had never been committed.
+- Found the PC held the October script version, not the update; replaced it and verified the copy by file size.
+- Stored the emergency account's UPN in a user environment variable (`LAB_EMERGENCY_UPN`) so it never appears in the public repo.
+- Ran the updated `Connect-LabGraph.ps1`: it now asks Microsoft Graph who signed in (`/me`) and disconnects if it's the emergency account. Verified it identified the primary admin by name, UPN and object ID with only the three read scopes.
+- Set git identity to a GitHub noreply address, then committed and pushed the script.
+
+### 2026-12-25 — MacBook setup (part 1)
+- Homebrew's PowerShell package had been deprecated and removed; its replacement is a community build. Chose Microsoft's official package instead.
+- Installed PowerShell 7.6.6 (arm64) after verifying the Microsoft Developer ID signature, Apple notarization, and the SHA-256 hash against Microsoft's published release hash.
+- Installed the four Microsoft Graph modules pinned to 2.41.2 to match the PC.
+
 *(Continue appending dated entries per phase.)*
 
 ---
@@ -150,10 +162,12 @@ Current state only — grows as the lab progresses.
 | 2026-10-25 | Usage location blank on 4 of 5 users | Field skipped during manual creation (other Properties fields saved) | Fix via Graph PowerShell; default it in bulk script |
 | 2026-10-25 | Could not sign in to emergency account | Credential never stored after creation | Reset by Global Admin; stored in password manager; re-tested |
 | 2026-10-27 | `Connect-MgGraph`: "User canceled authentication" | Graph SDK uses Windows Web Account Manager (WAM), a native dialog the Bitwarden browser extension can't autofill | Disabled WAM so sign-in uses the browser |
-| 2026-10-27 | `Set-MgGraphOption -EnableLoginByWAM` not found | Parameter name differs in installed version | Inspected the cmdlet's parameters; correct name was `DisableLoginByWAM` (Nullable Boolean) | 
+| 2026-10-27 | `Set-MgGraphOption -EnableLoginByWAM` not found | Parameter name differs in installed version | Inspected the cmdlet's parameters; correct name was `DisableLoginByWAM` (Nullable Boolean) |
 | 2026-10-27 | Passkey sign-in failed via QR code | Phone routed the passkey request to Bitwarden, which doesn't hold the Microsoft passkey | Used password + MFA instead; passkey provider fix pending |
 | 2026-10-28 | Graph session ran as emergency account; SDK showed no account name | Password manager offered the emergency credential | Re-authenticated; verified identity via sign-in log User ID = Object ID |
 | 2026-10-28 | Per-user sign-in log view showed no entries for the emergency account | Entry was on the non-interactive tab or delayed; per-user view is filtered | Used tenant-wide sign-in logs. Lesson: an empty log view isn't proof nothing happened |
+| 2026-12-20 | Copy reported no error, but the repo still held the old script | Command ran from a different folder than assumed | Re-ran with full paths; verified by file size |
+| 2026-12-25 | `brew install --cask powershell`: no cask with this name | Homebrew deprecated and removed the cask | Installed Microsoft's signed package; verified signature and hash |
 
 ---
 
@@ -172,7 +186,7 @@ Current state only — grows as the lab progresses.
 
 ## 9. Next Steps
 
-- Update `Connect-LabGraph.ps1` to warn when the signed-in account can't be identified; commit it to `scripts/01-connect`.
+- Finish MacBook setup: git identity, clone, `LAB_EMERGENCY_UPN` in the PowerShell profile.
 - Verify the `ReadOnly` scope blocks writes (`Update-MgUser` test).
 - Remove the emergency account's consent grant on Microsoft Graph Command Line Tools.
 - Fix the four blank usage locations with `-Task ManageUsers`.

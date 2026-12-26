@@ -180,6 +180,7 @@ Current state only — grows as the lab progresses.
 - Verify the `ReadOnly` scope blocks writes (`Update-MgUser` test).
 - Remove the emergency account's consent grant on Microsoft Graph Command Line Tools.
 - Fix the four blank usage locations with `-Task ManageUsers`.
-- Build the CSV bulk-create script (`scripts/02-bulk-users`) with README.
+- Build joiner, mover and leaver scripts from CSV (`scripts/02-bulk-users`): create accounts, change department and group membership, then disable and remove access. README for each.
+- Configure SAML and OIDC single sign-on for test applications, with group-based app assignment.
 - After P2: convert `SG-Sales-Dynamic`; recreate `SG-IT-Admins` as role-assignable; PIM; SSPR; Conditional Access excluding the emergency account.
 - Add on-prem AD DS + Entra Cloud Sync. Upgrade Azure to pay-as-you-go (with budget alert) for RBAC and Log Analytics + KQL.
